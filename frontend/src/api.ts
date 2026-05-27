@@ -1,6 +1,7 @@
 import type { AnalysisResult } from "./types";
+import demoData from "./demoData";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 export async function analyzeFiles(
   googleFile?: File,
@@ -19,10 +20,5 @@ export async function analyzeFiles(
 }
 
 export async function analyzeSynthetic(): Promise<AnalysisResult> {
-  const res = await fetch(`${API_BASE}/analyze?synthetic=true`, { method: "POST" });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail ?? "Request failed");
-  }
-  return res.json();
+  return Promise.resolve(demoData);
 }
