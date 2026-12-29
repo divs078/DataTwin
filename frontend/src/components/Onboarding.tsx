@@ -36,12 +36,12 @@ function Welcome({ onStart, onSample }: { onStart: () => void; onSample: () => v
             ) : (
               <>
                 <button className="btn" onClick={onSample}>See a sample report</button>
-                <a className="link" href={SETUP_URL}>Run it on my own data</a>
+                <a className="link" href={SETUP_URL}>Run it on your computer</a>
               </>
             )}
           </div>
           {!CAN_UPLOAD && (
-            <p className="mt-4 max-w-[46ch]">To analyze your own files, run Data Twin on your computer.</p>
+            <p className="mt-4 max-w-[46ch]"><strong>This site is a demo for now.</strong> It shows a report made from sample data, and you can’t upload your own files here yet.</p>
           )}
         </div>
         <figure className="bg-white p-5 sm:p-8">
