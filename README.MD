@@ -14,7 +14,7 @@ You upload your **Google Takeout** activity (search/YouTube history) and/or **Ti
 ## Stack
 
 - **Backend:** FastAPI + BART-large-MNLI (zero-shot topic classification)
-- **Frontend:** React + Vite + Recharts
+- **Frontend:** React + Vite + Tailwind
 
 ## Running locally
 

@@ -1,137 +1,82 @@
-import type { AnalysisResult } from "../types";
+import type { AnalysisResult, PlatformReport } from "../types";
 
 export interface Persona {
   id: string;
-  emoji: string;
   name: string;
   tagline: string;
   description: string;
-  gradient: string;
-  textColor: string;
-  borderColor: string;
-  pillColor: string;
 }
 
 const PERSONAS: Persona[] = [
   {
     id: "deep_diver",
-    emoji: "🤿",
     name: "The Deep Diver",
     tagline: "You go all-in and stay there.",
     description:
       "Once something catches your eye, you don't just skim the surface — you go deep. You'll spend hours on one topic before even thinking about coming up for air.",
-    gradient: "from-blue-900 to-cyan-800",
-    textColor: "text-cyan-50",
-    borderColor: "border-cyan-700",
-    pillColor: "bg-cyan-700 text-cyan-100",
   },
   {
     id: "butterfly",
-    emoji: "🦋",
     name: "The Butterfly",
     tagline: "Always onto the next thing.",
     description:
       "Your attention hops between topics like it's allergic to staying still. You're endlessly curious — just never for too long.",
-    gradient: "from-fuchsia-700 to-rose-600",
-    textColor: "text-rose-50",
-    borderColor: "border-fuchsia-500",
-    pillColor: "bg-fuchsia-700 text-fuchsia-100",
   },
   {
     id: "algorithms_darling",
-    emoji: "🎯",
     name: "The Algorithm's Darling",
     tagline: "The feed knows you better than your friends do.",
     description:
       "Your behavior is consistent and highly legible to recommendation engines. Every ad platform's dream — you're easy to profile and probably very well-served content.",
-    gradient: "from-violet-800 to-purple-700",
-    textColor: "text-violet-50",
-    borderColor: "border-violet-500",
-    pillColor: "bg-violet-700 text-violet-100",
   },
   {
     id: "ghost",
-    emoji: "👻",
     name: "The Ghost",
     tagline: "You're impossible to pin down.",
     description:
       "You're all over the place — in the best way. Your interests defy easy categorization and algorithms struggle to figure you out. That's actually a superpower.",
-    gradient: "from-slate-700 to-gray-600",
-    textColor: "text-gray-50",
-    borderColor: "border-slate-500",
-    pillColor: "bg-slate-600 text-slate-100",
   },
   {
     id: "scholar",
-    emoji: "📚",
     name: "The Scholar",
     tagline: "Always learning, always growing.",
     description:
       "Your consumption patterns lean toward knowledge-seeking. You gravitate toward new topics, educational content, and self-improvement. Your brain is basically a sponge.",
-    gradient: "from-emerald-800 to-teal-700",
-    textColor: "text-emerald-50",
-    borderColor: "border-emerald-600",
-    pillColor: "bg-emerald-700 text-emerald-100",
   },
   {
     id: "trend_chaser",
-    emoji: "🌊",
     name: "The Trend Chaser",
     tagline: "Whatever's hot, you're already on it.",
     description:
       "Your interests shift with the cultural tide. You're always riding the next wave — which means you're ahead of the curve, but rarely stay long enough to become an expert.",
-    gradient: "from-sky-700 to-indigo-700",
-    textColor: "text-sky-50",
-    borderColor: "border-sky-500",
-    pillColor: "bg-sky-700 text-sky-100",
   },
   {
     id: "loyalist",
-    emoji: "🏰",
     name: "The Loyalist",
     tagline: "You know what you like and you stick to it.",
     description:
       "Consistent, focused, unwavering. You've found your lane and you live in it. Your interests don't drift — they deepen over time.",
-    gradient: "from-amber-700 to-orange-700",
-    textColor: "text-amber-50",
-    borderColor: "border-amber-600",
-    pillColor: "bg-amber-700 text-amber-100",
   },
   {
     id: "consumer",
-    emoji: "🛍️",
     name: "The Consumer",
     tagline: "Your feed is basically a shopping mall.",
     description:
       "Purchase-intent signals are strong with this one. A significant chunk of what you browse has a commercial angle — reviews, products, deals, lifestyle content. Marketers love you.",
-    gradient: "from-pink-700 to-red-600",
-    textColor: "text-pink-50",
-    borderColor: "border-pink-500",
-    pillColor: "bg-pink-700 text-pink-100",
   },
   {
     id: "double_life",
-    emoji: "🎭",
     name: "The Double Life",
     tagline: "A completely different person on each platform.",
     description:
       "What you search for on Google and what you scroll on TikTok barely overlap. You wear different digital masks — and maybe that's exactly how you like it.",
-    gradient: "from-indigo-800 to-fuchsia-800",
-    textColor: "text-indigo-50",
-    borderColor: "border-indigo-500",
-    pillColor: "bg-indigo-700 text-indigo-100",
   },
   {
     id: "echo",
-    emoji: "🔄",
     name: "The Echo",
     tagline: "Consistent, coherent, all the way through.",
     description:
       "Your interests are aligned across every platform you use. What you search for and what you watch tell the same story. No contradictions — just a very clear signal.",
-    gradient: "from-teal-700 to-cyan-700",
-    textColor: "text-teal-50",
-    borderColor: "border-teal-500",
-    pillColor: "bg-teal-700 text-teal-100",
   },
 ];
 
@@ -152,10 +97,6 @@ export interface PersonaResult {
   mlConfidence: number | null;
 }
 
-function avg(a: number, b: number) {
-  return (a + b) / 2;
-}
-
 export function classifyPersona(result: AnalysisResult): PersonaResult {
   const g = result.google;
   const t = result.tiktok;
@@ -168,13 +109,18 @@ export function classifyPersona(result: AnalysisResult): PersonaResult {
     ? PERSONAS.find((p) => p.id === backendCluster.id) ?? null
     : null;
 
-  const avgDiversity = avg(g.diversity_score, t.diversity_score);
-  const avgStability = avg(g.stability_score, t.stability_score);
-  const avgCuriosity = avg(g.curiosity_score, t.curiosity_score);
-  const avgRabbitHole = avg(g.rabbit_hole_depth, t.rabbit_hole_depth);
-  const avgFragmentation = avg(g.attention_fragmentation, t.attention_fragmentation);
-  const avgDrift = avg(g.algorithmic_drift, t.algorithmic_drift);
-  const avgCommercial = avg(g.commercial_intensity, t.commercial_intensity);
+  // Average only the platforms that have data, so a missing file doesn't count as zeros.
+  const reports = [g, t].filter((r) => r.item_count > 0);
+  const avg = (get: (r: PlatformReport) => number) =>
+    reports.reduce((sum, r) => sum + get(r), 0) / Math.max(reports.length, 1);
+
+  const avgDiversity = avg((r) => r.diversity_score);
+  const avgStability = avg((r) => r.stability_score);
+  const avgCuriosity = avg((r) => r.curiosity_score);
+  const avgRabbitHole = avg((r) => r.rabbit_hole_depth);
+  const avgFragmentation = avg((r) => r.attention_fragmentation);
+  const avgDrift = avg((r) => r.algorithmic_drift);
+  const avgCommercial = avg((r) => r.commercial_intensity);
 
   const knowledgeTopics = new Set(["self improvement", "technology"]);
   const hasKnowledgeFocus = [...g.top_topics, ...t.top_topics].some((entry) =>
@@ -316,7 +262,10 @@ export function classifyPersona(result: AnalysisResult): PersonaResult {
   // Use backend k-means cluster as primary if available; fall back to rule-based
   const usingML = backendPersona !== null;
   const primaryPersona = backendPersona ?? ruleBasedPrimary.persona;
-  const primaryReasons = ruleBasedPrimary.reasons;
+  // Reasons must describe the persona shown, even when the backend cluster picked it.
+  const primaryReasons = backendPersona
+    ? scores.find((s) => s.persona.id === backendPersona.id)?.reasons ?? []
+    : ruleBasedPrimary.reasons;
 
   // Secondary: best rule-based result that isn't the primary
   const secondaryCandidate = sorted.find(

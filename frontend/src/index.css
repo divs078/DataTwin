@@ -1,18 +1,18 @@
+@import "@fontsource-variable/schibsted-grotesk";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-  .animate-float {
-    animation: float 3.5s ease-in-out infinite;
-  }
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-white text-ink font-sans text-base antialiased; }
+  h1, h2 { @apply font-extrabold tracking-tight; text-wrap: balance; }
+  :focus-visible { outline: 3px solid theme("colors.google"); outline-offset: 3px; }
+}
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50%       { transform: translateY(-10px); }
-  }
-
-  .duration-280 {
-    transition-duration: 280ms;
-  }
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center bg-ink px-6 py-3 font-semibold text-white hover:bg-google disabled:cursor-not-allowed disabled:bg-rule disabled:text-muted; }
+  .link { @apply inline-flex min-h-[44px] items-center font-semibold underline decoration-1 underline-offset-4 hover:decoration-2; }
 }
