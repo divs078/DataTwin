@@ -35,6 +35,20 @@ npm run dev
 The frontend runs at `http://localhost:5173` and the API at `http://localhost:8000`.  
 API docs are available at `http://localhost:8000/docs`.
 
+## Hosting the backend
+
+The live site at [data-twin.vercel.app](https://data-twin.vercel.app) is a demo: it has no backend, so it only shows the sample report. To turn on uploads:
+
+1. Host the backend on a service that can run Python and hold a 1.5 GB model in memory. Install `requirements.txt`, then from `backend/` run:
+   ```bash
+   uvicorn main:app --host 0.0.0.0 --port $PORT
+   ```
+2. In Vercel, set `VITE_API_URL` to the backend's `https://` address and redeploy. The demo notice is replaced by the upload option.
+
+The backend already accepts requests from the live site and from localhost. To allow other addresses, set `ALLOWED_ORIGINS` to a comma-separated list, which replaces the defaults.
+
+Uploads then leave the visitor's computer and go to your server, so serve it over HTTPS.
+
 ## Demo mode
 
 No data export? Set `?synthetic=true` on the `/analyze` endpoint (or toggle it in the UI) to run on built-in sample data.
